@@ -1,125 +1,846 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Resume & Cover Letter Generator</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/output.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Resume & Cover Letter Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/output.css">
 </head>
+<body class="min-h-screen flex flex-col">
 
-<body class="min-h-screen bg-slate-100 text-slate-900">
+  <!-- ================= TOP RESPONSIVE NAVBAR ================= -->
+  <header class="app-header no-print sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 sm:px-6 h-14 flex items-center justify-between gap-2 shrink-0">
 
-  <!-- Top bar -->
-  <header class="no-print sticky top-0 z-40 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-3 sm:px-6">
-    <nav class="flex rounded-xl bg-slate-100 p-1">
-      <button class="tab active" data-doc="resume">Resume</button>
-      <button class="tab" data-doc="letter">Cover Letter</button>
+    <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80" aria-label="Document Switcher">
+      <button id="navResumeBtn" onclick="switchDoc('resume')" class="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Resume</span>
+      </button>
+      <button id="navLetterBtn" onclick="switchDoc('letter')" class="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        <span>Cover Letter</span>
+      </button>
     </nav>
-    <button id="pdfButton" class="btn btn-primary">Download PDF</button>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="exportActivePDF()" class="btn btn-primary flex items-center gap-1.5 shadow-sm !px-2.5 sm:!px-3.5">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
+        <span class="hidden sm:inline" id="pdfBtnLabel">Download Resume PDF</span>
+        <span class="sm:hidden">PDF</span>
+      </button>
+    </div>
   </header>
 
-  <!-- Edit / Preview switch (phones and tablets only) -->
-  <div class="no-print sticky top-14 z-30 flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2 lg:hidden">
-    <span id="mobileTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500">Editing Resume</span>
-    <div class="flex rounded-lg bg-slate-200 p-0.5">
-      <button class="tab active" data-view="edit">Edit</button>
-      <button class="tab" data-view="preview">Preview</button>
+  <!-- ================= MOBILE VIEW SWITCHER (< 1024px) ================= -->
+  <div class="no-print lg:hidden sticky top-14 z-30 bg-slate-50 border-b border-slate-200 px-4 py-2 flex items-center justify-between gap-2">
+    <span id="mobileDocTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500">Editing Resume</span>
+    <div class="inline-flex rounded-lg bg-slate-200/80 p-0.5">
+      <button id="mobEditBtn" onclick="setMobileView('edit')" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm">Edit Fields</button>
+      <button id="mobPreviewBtn" onclick="setMobileView('preview')" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600">Live Preview</button>
     </div>
   </div>
 
-  <div class="lg:flex">
+  <!-- ================= MAIN WORKSPACE ================= -->
+  <div id="workspace" class="flex-1 flex flex-col lg:flex-row lg:overflow-hidden">
 
-    <!-- Editor -->
-    <aside id="editor" class="no-print w-full border-r border-slate-200 bg-white lg:h-[calc(100dvh-3.5rem)] lg:w-[460px] lg:shrink-0 lg:overflow-y-auto">
+    <!-- ================= LEFT EDITOR SIDEBAR ================= -->
+    <aside id="editorPane" class="no-print w-full lg:w-[465px] shrink-0 bg-white border-r border-slate-200 flex flex-col lg:h-full min-h-0">
 
-      <div id="resumeEditor" class="space-y-4 p-4">
-        <div class="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+      <!-- RESUME EDITOR PANEL -->
+      <div id="resumeEditor" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
           <div>
-            <span class="field-label">Template</span>
-            <div id="resumeTemplates" class="grid grid-cols-3 gap-1.5"></div>
+            <span class="field-label">Resume Template (9 Styles)</span>
+            <div class="grid grid-cols-3 gap-1.5" id="rTpls"></div>
           </div>
+
           <div>
-            <div class="mb-1 flex items-center justify-between">
-              <span class="field-label !mb-0">Accent colour</span>
-              <span id="resumeHex" class="font-mono text-[11px] uppercase text-slate-500"></span>
+            <div class="flex items-center justify-between mb-1">
+              <span class="field-label !mb-0">Accent Colour</span>
+              <span id="rHexReadout" class="text-[11px] font-mono text-slate-500 uppercase">#1e3a5f</span>
             </div>
-            <div id="resumeColors" class="flex flex-wrap items-center gap-2"></div>
+            <div class="flex gap-2 items-center flex-wrap" id="rSwatches"></div>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button class="btn btn-primary" data-action="sample">Load sample</button>
-            <button class="btn text-rose-600" data-action="clear">Clear all</button>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button class="btn btn-primary" onclick="loadFullSample()">Load Sample</button>
+            <button class="btn text-rose-600 hover:bg-rose-50" onclick="clearResume()">Clear All</button>
           </div>
-          <p class="text-[11px] text-slate-500">
-            Printing tip: choose <b>Save as PDF</b>, paper size <b>A4</b>, and turn on <b>Background graphics</b>.
-          </p>
+          <p class="text-[11px] text-slate-500">Print tip: Choose <b>Save as PDF</b>, A4 paper, and enable <b>Background graphics</b>.</p>
         </div>
 
-        <details open class="rounded-xl border border-slate-200">
-          <summary class="px-4 py-3 text-sm font-semibold">Personal details</summary>
-          <div id="personalFields" class="grid gap-2.5 px-4 pb-4 sm:grid-cols-2"></div>
+        <details open class="border border-slate-200 rounded-xl bg-white">
+          <summary class="px-4 py-3 font-semibold text-sm text-slate-800 flex items-center justify-between">
+            Personal Details
+            <span class="text-xs text-slate-400">▼</span>
+          </summary>
+          <div class="px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="rPers"></div>
         </details>
 
-        <div id="sectionList" class="space-y-3"></div>
+        <div id="rSecs" class="space-y-3"></div>
 
-        <div class="space-y-2.5 rounded-xl border-2 border-dashed border-slate-300 p-3.5">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Add a section</div>
-          <input id="newTitle" class="field" placeholder="Heading, e.g. Certifications">
-          <div class="flex flex-col gap-2 sm:flex-row">
-            <select id="newType" class="field flex-1">
-              <option value="entries">Entries (jobs, projects, education)</option>
-              <option value="list">Bullet list</option>
+        <div class="border-2 border-dashed border-slate-300 rounded-xl p-3.5 space-y-2.5 bg-slate-50/50">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Add New Section</div>
+          <input id="rNewTitle" class="field" placeholder="Heading (e.g. Certifications, Awards, Languages)">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="rNewType" class="field flex-1">
+              <option value="entries">Entries (Jobs, Projects, Education)</option>
+              <option value="list">Bullet List</option>
               <option value="skills">Skills (Category: items)</option>
               <option value="text">Paragraph</option>
             </select>
-            <button class="btn btn-primary" data-action="add-section">Add</button>
+            <button class="btn btn-primary whitespace-nowrap" onclick="addResumeSection()">+ Add Section</button>
           </div>
         </div>
       </div>
 
-      <div id="letterEditor" class="hidden space-y-4 p-4">
-        <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
-          <span class="text-xs font-semibold text-slate-700">One-page check</span>
-          <span id="pageStatus" class="text-[11px] font-medium"></span>
+      <!-- COVER LETTER EDITOR PANEL -->
+      <div id="letterEditor" class="hidden flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+          <span class="text-xs font-semibold text-slate-700">1-Page ATS Fit Check</span>
+          <span id="pageStatus" class="text-[11px] font-medium text-emerald-600 text-right">✓ Fits cleanly on 1 page</span>
         </div>
 
-        <div class="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
           <div>
-            <span class="field-label">Layout</span>
-            <div id="letterTemplates" class="grid grid-cols-3 gap-1.5"></div>
-          </div>
-          <div>
-            <div class="mb-1 flex items-center justify-between">
-              <span class="field-label !mb-0">Accent colour</span>
-              <span id="letterHex" class="font-mono text-[11px] uppercase text-slate-500"></span>
+            <span class="field-label">Cover Letter Layout</span>
+            <div class="grid grid-cols-3 gap-2" id="lTplButtons">
+              <button data-tpl="executive" class="tpl-btn active btn">Executive</button>
+              <button data-tpl="banner" class="tpl-btn btn">Banner</button>
+              <button data-tpl="accentbar" class="tpl-btn btn">Accent Bar</button>
             </div>
-            <div id="letterColors" class="flex flex-wrap items-center gap-2"></div>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button class="btn" data-action="sync">Sync from resume</button>
-            <button class="btn btn-primary" data-action="sample">Load sample</button>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="field-label !mb-0">Accent Colour</span>
+              <span id="lHexReadout" class="text-[11px] font-mono text-slate-500 uppercase">#1e3a5f</span>
+            </div>
+            <div class="flex gap-2 items-center flex-wrap" id="lSwatches"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button onclick="syncFromResume()" class="btn text-indigo-700 border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/70">Sync from Resume</button>
+            <button onclick="loadFullSample()" class="btn btn-primary">Load Sample</button>
           </div>
         </div>
 
-        <div id="letterFields" class="space-y-4"></div>
+        <details open class="bg-white border border-slate-200 rounded-xl">
+          <summary class="px-4 py-3 flex items-center justify-between font-semibold text-sm text-slate-800">
+            Your Header Details
+            <span class="text-xs text-slate-400">▼</span>
+          </summary>
+          <div class="px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="sm:col-span-2"><label class="field-label">Full name</label><input class="field" data-lbind="name" placeholder="Pahlad Kumar Sahani"></div>
+            <div class="sm:col-span-2"><label class="field-label">Role / Headline</label><input class="field" data-lbind="title" placeholder="Full Stack Web Developer"></div>
+            <div><label class="field-label">Email</label><input class="field" data-lbind="email" placeholder="pahladkumarsahani7@gmail.com"></div>
+            <div><label class="field-label">Phone</label><input class="field" data-lbind="phone" placeholder="+91 95587 71623"></div>
+            <div><label class="field-label">Location</label><input class="field" data-lbind="location" placeholder="Shirol, Maharashtra"></div>
+            <div><label class="field-label">GitHub / Portfolio</label><input class="field" data-lbind="linkedin" placeholder="github.com/pahlad-sahani"></div>
+          </div>
+        </details>
+
+        <details open class="bg-white border border-slate-200 rounded-xl">
+          <summary class="px-4 py-3 flex items-center justify-between font-semibold text-sm text-slate-800">
+            Recipient &amp; Target Role
+            <span class="text-xs text-slate-400">▼</span>
+          </summary>
+          <div class="px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div><label class="field-label">Date</label><input class="field" data-lbind="date" placeholder="November 28, 2026"></div>
+            <div><label class="field-label">Hiring Manager</label><input class="field" data-lbind="recipientName" placeholder="Hiring Manager"></div>
+            <div><label class="field-label">Company Name</label><input class="field" data-lbind="company" placeholder="Acme Tech Solutions"></div>
+            <div><label class="field-label">Company Location</label><input class="field" data-lbind="companyLocation" placeholder="Pune, Maharashtra"></div>
+            <div class="sm:col-span-2"><label class="field-label">Subject / Target Position</label><input class="field" data-lbind="subject" placeholder="Application for Full Stack Web Developer"></div>
+          </div>
+        </details>
+
+        <details open class="bg-white border border-slate-200 rounded-xl">
+          <summary class="px-4 py-3 flex items-center justify-between font-semibold text-sm text-slate-800">
+            Letter Body &amp; Highlights
+            <span class="text-xs text-slate-400">▼</span>
+          </summary>
+          <div class="px-4 pb-4 space-y-3">
+            <div><label class="field-label">Salutation</label><input class="field" data-lbind="salutation" placeholder="Dear Hiring Team,"></div>
+            <div><label class="field-label">Opening Paragraph</label><textarea class="field" rows="3" data-lbind="opening"></textarea></div>
+            <div><label class="field-label">Key Technical Impact Bullets (One per line)</label><textarea class="field" rows="4" data-lbind="bullets"></textarea></div>
+            <div><label class="field-label">Value Alignment Paragraph</label><textarea class="field" rows="3" data-lbind="body"></textarea></div>
+            <div><label class="field-label">Closing Paragraph</label><textarea class="field" rows="2" data-lbind="closing"></textarea></div>
+            <div><label class="field-label">Sign-off</label><input class="field" data-lbind="signoff" placeholder="Sincerely,"></div>
+          </div>
+        </details>
       </div>
     </aside>
 
-    <!-- Preview -->
-    <main id="preview" class="hidden overflow-auto p-4 lg:block lg:h-[calc(100dvh-3.5rem)] lg:flex-1 lg:p-6">
-      <div id="stage" class="mx-auto">
-        <div id="scaler">
-          <div id="resumePage" class="sheet"></div>
-          <div id="letterPage" class="sheet hidden"></div>
+    <!-- ================= RIGHT LIVE PREVIEW CANVAS ================= -->
+    <main id="previewPane" class="hidden lg:flex flex-1 min-w-0 p-3 sm:p-5 bg-[#e2e8f0]/60 relative">
+      <div class="no-print hidden lg:flex items-center gap-1 bg-white/95 backdrop-blur border border-slate-200 shadow-sm rounded-xl p-1 mb-3 shrink-0 z-20">
+        <button id="zoomFitBtn" onclick="setPreviewZoom('fit')" class="px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-slate-900 text-white shadow-sm">Fit to Screen</button>
+        <button id="zoom100Btn" onclick="setPreviewZoom('100')" class="px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">100% Actual Size</button>
+        <span id="zoomPercentReadout" class="text-[11px] font-mono text-slate-500 px-2">100%</span>
+      </div>
+      <div class="sheet-viewport" id="sheetViewport">
+        <div class="sheet-scaler" id="sheetScaler">
+          <div id="resumePage" class="a4-sheet"></div>
+          <div id="letterPage" class="a4-sheet hidden"><div id="letterContent"></div></div>
         </div>
       </div>
     </main>
 
   </div>
 
-  <script src="js/app.js"></script>
+<script>
+/* ==========================================================================
+   NAVIGATION & RESPONSIVE VIEWPORT SCALING
+   ========================================================================== */
+let activeDoc = 'resume'; // 'resume' | 'letter'
+let mobileView = 'edit';  // 'edit' | 'preview'
+let previewZoomMode = 'fit'; // 'fit' | '100'
+
+function setPreviewZoom(mode) {
+  previewZoomMode = mode;
+  const on = 'px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-slate-900 text-white shadow-sm';
+  const off = 'px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
+  document.getElementById('zoomFitBtn').className = mode === 'fit' ? on : off;
+  document.getElementById('zoom100Btn').className = mode === '100' ? on : off;
+  document.getElementById('previewPane').classList.toggle('zoom-actual', mode === '100');
+  requestAnimationFrame(scalePreviewToFit);
+}
+
+function switchDoc(doc) {
+  activeDoc = doc;
+  const isRes = doc === 'resume';
+
+  const on = 'flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm';
+  const off = 'flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+  document.getElementById('navResumeBtn').className = isRes ? on : off;
+  document.getElementById('navLetterBtn').className = !isRes ? on : off;
+
+  document.getElementById('pdfBtnLabel').textContent = isRes ? 'Download Resume PDF' : 'Save Cover Letter PDF';
+  document.getElementById('mobileDocTitle').textContent = isRes ? 'Editing Resume' : 'Editing Cover Letter';
+
+  document.getElementById('resumeEditor').classList.toggle('hidden', !isRes);
+  document.getElementById('letterEditor').classList.toggle('hidden', isRes);
+  document.getElementById('resumePage').classList.toggle('hidden', !isRes);
+  document.getElementById('letterPage').classList.toggle('hidden', isRes);
+
+  document.documentElement.style.setProperty('--accent', isRes ? R.color : L.color);
+
+  if (!isRes) requestAnimationFrame(checkOnePageFit);
+  requestAnimationFrame(scalePreviewToFit);
+}
+
+function setMobileView(view) {
+  mobileView = view;
+  const isEdit = view === 'edit';
+  const editorPane = document.getElementById('editorPane');
+  const previewPane = document.getElementById('previewPane');
+
+  if (window.innerWidth < 1024) {
+    editorPane.classList.toggle('hidden', !isEdit);
+    previewPane.classList.toggle('hidden', isEdit);
+  } else {
+    editorPane.classList.remove('hidden');
+    previewPane.classList.remove('hidden');
+  }
+
+  document.getElementById('mobEditBtn').className = isEdit
+    ? 'px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm'
+    : 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600';
+  document.getElementById('mobPreviewBtn').className = !isEdit
+    ? 'px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm'
+    : 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600';
+
+  if (!isEdit) {
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => {
+      if (activeDoc === 'letter') checkOnePageFit();
+      scalePreviewToFit();
+    });
+  }
+}
+
+function scalePreviewToFit() {
+  const pane = document.getElementById('previewPane');
+  const viewport = document.getElementById('sheetViewport');
+  const scaler = document.getElementById('sheetScaler');
+  const readout = document.getElementById('zoomPercentReadout');
+  const sheet = activeDoc === 'resume' ? document.getElementById('resumePage') : document.getElementById('letterPage');
+  if (!pane || !viewport || !scaler || !sheet || viewport.offsetParent === null) return;
+
+  const W = 794;
+  const H = sheet.offsetHeight || 1123;
+  scaler.style.width = W + 'px';
+
+  if (window.innerWidth >= 1024) {
+    // Desktop / laptop: whole A4 page auto-fits the free area (width AND height)
+    if (previewZoomMode === '100') {
+      scaler.style.transform = 'none';
+      if (readout) readout.textContent = '100%';
+      return;
+    }
+    const availW = viewport.clientWidth;
+    const availH = viewport.clientHeight;
+    if (availW <= 0 || availH <= 0) return;
+    const scale = Math.min(1, availW / W, availH / H);
+    scaler.style.transform = scale < 1 ? `scale(${scale})` : 'none';
+    if (readout) readout.textContent = Math.round(scale * 100) + '%';
+  } else {
+    // Phones / tablets: fit to screen width, page scrolls naturally
+    const availW = viewport.clientWidth;
+    if (availW <= 0) return;
+    const scale = Math.min(1, availW / W);
+    scaler.style.transform = scale < 1 ? `scale(${scale})` : 'none';
+    viewport.style.height = scale < 1 ? Math.ceil(H * scale) + 'px' : 'auto';
+  }
+}
+
+function handleResize() {
+  if (window.innerWidth >= 1024) {
+    document.getElementById('editorPane').classList.remove('hidden');
+    document.getElementById('previewPane').classList.remove('hidden');
+  } else {
+    setMobileView(mobileView);
+  }
+  scalePreviewToFit();
+}
+window.addEventListener('resize', handleResize);
+window.addEventListener('orientationchange', () => setTimeout(handleResize, 250));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => scalePreviewToFit());
+if ('ResizeObserver' in window) {
+  const ro = new ResizeObserver(() => scalePreviewToFit());
+  ['previewPane', 'sheetViewport', 'resumePage', 'letterPage'].forEach(id => ro.observe(document.getElementById(id)));
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => scalePreviewToFit());
+window.addEventListener('load', () => scalePreviewToFit());
+
+function exportActivePDF() {
+  const prevTitle = document.title;
+  if (activeDoc === 'resume') {
+    document.body.classList.add('printing-resume');
+    document.title = (R.p.name || 'Resume').trim().replace(/\s+/g, '_') + '_Resume';
+  } else {
+    document.body.classList.add('printing-letter');
+    document.title = (L.personal.name || 'Cover_Letter').trim().replace(/\s+/g, '_') + '_Cover_Letter';
+  }
+  try {
+    window.print();
+  } catch (e) {
+    alert('Printing is blocked in this preview frame. Open the HTML file directly in your browser to export PDF.');
+  }
+  setTimeout(() => {
+    document.title = prevTitle;
+    document.body.classList.remove('printing-resume', 'printing-letter');
+  }, 1000);
+}
+
+/* ==========================================================================
+   SHARED HELPERS & PALETTE
+   ========================================================================== */
+const COLORS = ['#1e3a5f', '#1d4ed8', '#0f766e', '#1e293b', '#3730a3', '#701a3c', '#b45309'];
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const getLines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
+const normUrl = u => {
+  const s = String(u || '').trim();
+  return !s ? '' : /^https?:\/\//i.test(s) ? s : 'https://' + s;
+};
+const uid = () => Math.random().toString(36).slice(2, 8);
+
+/* ==========================================================================
+   PART 1: RESUME GENERATOR ENGINE
+   ========================================================================== */
+const RESUME_KEY = 'rg_dyn_v1';
+const R_TEMPLATES = [
+  ['executive', 'Executive'], ['classic', 'Classic'], ['minimal', 'Minimal'],
+  ['timeline', 'Timeline'], ['bold', 'Bold'], ['sidebar', 'Sidebar'],
+  ['banner', 'Banner'], ['split', 'Split'], ['academic', 'Academic CV']
+];
+const R_PFIELDS = [
+  ['name', 'Full name', 2], ['title', 'Job title', 2],
+  ['email', 'Email'], ['phone', 'Phone'],
+  ['location', 'Location'], ['link', 'LinkedIn / GitHub']
+];
+const R_EFIELDS = [
+  ['title', 'Title'], ['sub', 'Company / Institution'],
+  ['loc', 'Location'], ['date', 'Dates'],
+  ['url', 'URL (optional)'], ['bullets', 'Highlights (one per line)', 1]
+];
+
+let R = {
+  tpl: 'executive',
+  color: '#1e3a5f',
+  p: { name: '', title: '', email: '', phone: '', location: '', link: '' },
+  secs: []
+};
+
+const saveResume = () => { try { localStorage.setItem(RESUME_KEY, JSON.stringify(R)); } catch (e) {} };
+const newEntry = () => ({ title: '', sub: '', loc: '', date: '', url: '', bullets: '' });
+const mkSection = (title, type, extra) => Object.assign({ id: uid(), title, type, body: '', items: type === 'entries' ? [newEntry()] : [] }, extra || {});
+
+function renderResumeBody(s) {
+  if (s.type === 'text') return s.body.trim() ? `<p>${esc(s.body)}</p>` : '';
+  if (s.type === 'list') {
+    const l = getLines(s.body);
+    return l.length ? `<ul class="bl">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  }
+  if (s.type === 'skills') {
+    const l = getLines(s.body);
+    return l.length ? `<div class="sk">${l.map(x => {
+      const i = x.indexOf(':');
+      return i < 0 ? `<div>${esc(x)}</div>` : `<div><b>${esc(x.slice(0, i))}:</b> ${esc(x.slice(i + 1).trim())}</div>`;
+    }).join('')}</div>` : '';
+  }
+  return s.items.map(e => {
+    if (!(e.title || e.sub || e.bullets)) return '';
+    const b = getLines(e.bullets);
+    return `<div class="ent">
+      <div class="fl">
+        <div><b>${esc(e.title)}</b>${e.url ? `<a class="lk" href="${esc(normUrl(e.url))}" target="_blank" rel="noopener">link</a>` : ''}</div>
+        <span class="mu dt">${esc(e.date)}</span>
+      </div>
+      <div class="sub">${esc(e.sub)}${e.loc ? ' · ' + esc(e.loc) : ''}</div>
+      ${b.length ? `<ul>${b.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    </div>`;
+  }).join('');
+}
+
+const renderResumeSec = s => {
+  const b = renderResumeBody(s);
+  return b ? `<div class="sc"><div class="st">${esc(s.title)}</div>${b}</div>` : '';
+};
+
+const renderResumeContact = (p, sep) =>
+  [p.email, p.phone, p.location].filter(Boolean).map(esc)
+    .concat(p.link ? [`<a href="${esc(normUrl(p.link))}" target="_blank" rel="noopener">${esc(p.link)}</a>`] : [])
+    .join(sep);
+
+function renderResume() {
+  if (activeDoc === 'resume') document.documentElement.style.setProperty('--accent', R.color);
+  const pg = document.getElementById('resumePage');
+  const p = R.p;
+  const nm = esc(p.name) || 'Your Name';
+  pg.className = 'a4-sheet t-' + R.tpl + (activeDoc !== 'resume' ? ' hidden' : '');
+
+  const isSide = s => s.type === 'skills' || s.type === 'list';
+  const all = R.secs.map(renderResumeSec).join('');
+  const head = (al, col) => `<div class="mb-5" style="text-align:${al}">
+    <h1 class="font-serif-doc text-[32px] font-bold leading-tight" style="color:${col || 'var(--accent)'}">${nm}</h1>
+    <div class="text-[14px] font-medium mu">${esc(p.title)}</div>
+    <div class="cl mt-2">${renderResumeContact(p, '&nbsp;&nbsp;•&nbsp;&nbsp;')}</div>
+  </div>`;
+
+  let h;
+  if (R.tpl === 'sidebar') {
+    h = `<div class="flex" style="min-height:1123px">
+      <div class="sd">
+        <h1 class="font-serif-doc text-[25px] font-bold leading-tight text-center">${nm}</h1>
+        <div class="text-center font-medium mt-1">${esc(p.title)}</div>
+        <div class="cl mt-4 space-y-1">${renderResumeContact(p, '<br>').split('<br>').map(x => `<div>${x}</div>`).join('')}</div>
+        <div class="mt-6">${R.secs.filter(isSide).map(renderResumeSec).join('')}</div>
+      </div>
+      <div class="mn">${R.secs.filter(s => !isSide(s)).map(renderResumeSec).join('')}</div>
+    </div>`;
+  } else if (R.tpl === 'banner') {
+    h = `<div class="bn text-center">
+      <h1 class="font-serif-doc text-[32px] font-bold leading-tight">${nm}</h1>
+      <div class="text-[14px] font-medium">${esc(p.title)}</div>
+      <div class="cl mt-2">${renderResumeContact(p, '&nbsp;&nbsp;•&nbsp;&nbsp;')}</div>
+    </div><div class="pad">${all}</div>`;
+  } else if (R.tpl === 'split') {
+    h = `<div class="pad">${head('left')}<div class="flex gap-6">
+      <div class="flex-1">${R.secs.filter(s => !isSide(s)).map(renderResumeSec).join('')}</div>
+      <div class="sp">${R.secs.filter(isSide).map(renderResumeSec).join('')}</div>
+    </div></div>`;
+  } else {
+    const al = R.tpl === 'minimal' ? 'left' : 'center';
+    h = `<div class="pad">${head(al, R.tpl === 'classic' ? '#111' : '')}${all}</div>`;
+  }
+
+  pg.innerHTML = h;
+  saveResume();
+  requestAnimationFrame(scalePreviewToFit);
+}
+
+const rTextarea = (attrs, v, r) => `<textarea class="fd field" rows="${r || 3}" ${attrs}>${esc(v)}</textarea>`;
+
+function buildResumeSectionEditor(s, i) {
+  let b = '';
+  const hint = { skills: 'One per line: Category: Skill 1, Skill 2', list: 'One bullet per line', text: 'Paragraph text' }[s.type];
+  if (s.type === 'entries') {
+    b = s.items.map((e, j) => `<div class="border border-slate-200 rounded-lg p-2.5 bg-slate-50 mb-2.5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        ${R_EFIELDS.map(([k, l, w]) => `<div class="${w ? 'sm:col-span-2' : ''}">
+          <label class="field-label">${l}</label>
+          ${w ? rTextarea(`data-ri="${i}" data-rj="${j}" data-rk="${k}"`, e[k], 3) : `<input class="field" data-ri="${i}" data-rj="${j}" data-rk="${k}" value="${esc(e[k])}">`}
+        </div>`).join('')}
+      </div>
+      <button class="text-[11px] font-semibold text-rose-500 mt-1.5 py-1" data-ract="delItem" data-ri="${i}" data-rj="${j}">Remove entry</button>
+    </div>`).join('') + `<button class="btn w-full" data-ract="addItem" data-ri="${i}">+ Add entry</button>`;
+  } else {
+    b = `<label class="field-label">${hint}</label>` + rTextarea(`data-ri="${i}" data-rk="body"`, s.body, s.type === 'text' ? 4 : 5);
+  }
+  return `<details open class="border border-slate-200 rounded-xl bg-white">
+    <summary class="px-3 py-2.5 flex items-center gap-1.5 cursor-pointer">
+      <input class="field !font-semibold !py-1" data-ri="${i}" data-rk="title" value="${esc(s.title)}" onclick="event.stopPropagation()" title="Rename heading">
+      <span class="hidden sm:inline text-[10px] uppercase text-slate-400 shrink-0">${s.type}</span>
+      <button class="btn !px-2 !py-1" data-ract="up" data-ri="${i}">↑</button>
+      <button class="btn !px-2 !py-1" data-ract="dn" data-ri="${i}">↓</button>
+      <button class="btn !px-2 !py-1 text-rose-500" data-ract="del" data-ri="${i}">✕</button>
+    </summary>
+    <div class="px-3 pb-3">${b}</div>
+  </details>`;
+}
+
+function buildResumeEditor() {
+  document.getElementById('rTpls').innerHTML = R_TEMPLATES.map(([k, l]) =>
+    `<button class="btn tpl-btn ${R.tpl === k ? 'active' : ''}" data-rtpl="${k}">${l}</button>`
+  ).join('');
+
+  const isPreset = COLORS.includes(R.color.toLowerCase());
+  document.getElementById('rHexReadout').textContent = R.color;
+  document.getElementById('rSwatches').innerHTML = COLORS.map(c =>
+    `<div class="swatch ${R.color.toLowerCase() === c ? 'active' : ''}" style="background:${c}" data-rcol="${c}"></div>`
+  ).join('') + `<label class="custom-picker-wrap ${!isPreset ? 'active' : ''}" style="background:${!isPreset ? R.color : 'conic-gradient(#ef4444,#eab308,#22c55e,#3b82f6,#a855f7,#ef4444)'}" title="Pick custom color">
+    <input type="color" value="${R.color}" id="rCustomColor">
+  </label>`;
+
+  document.getElementById('rPers').innerHTML = R_PFIELDS.map(([k, l, w]) =>
+    `<div class="${w ? 'sm:col-span-2' : ''}"><label class="field-label">${l}</label><input class="field" data-rp="${k}" value="${esc(R.p[k])}"></div>`
+  ).join('');
+
+  document.getElementById('rSecs').innerHTML = R.secs.map(buildResumeSectionEditor).join('');
+}
+
+function addResumeSection() {
+  const t = document.getElementById('rNewTitle');
+  const ty = document.getElementById('rNewType').value;
+  R.secs.push(mkSection(t.value.trim() || 'New Section', ty));
+  t.value = '';
+  buildResumeEditor();
+  renderResume();
+  const l = document.getElementById('rSecs');
+  l.lastElementChild && l.lastElementChild.scrollIntoView({ behavior: 'smooth' });
+}
+
+function clearResume() {
+  if (!confirm('Clear all resume data?')) return;
+  R.p = { name: '', title: '', email: '', phone: '', location: '', link: '' };
+  R.secs = [mkSection('Professional Summary', 'text'), mkSection('Skills', 'skills'), mkSection('Experience', 'entries'), mkSection('Education', 'entries')];
+  buildResumeEditor();
+  renderResume();
+}
+
+function loadResumeSample() {
+  R.p = {
+    name: 'Pahlad Kumar Sahani',
+    title: 'Full Stack Web Developer',
+    email: 'pahladkumarsahani7@gmail.com',
+    phone: '+91 95587 71623',
+    location: 'Sangli, Maharashtra',
+    link: 'github.com/pahlad-sahani'
+  };
+  R.secs = [
+    mkSection('Professional Summary', 'text', { body: 'Full Stack Web Developer experienced in building responsive web applications, RESTful APIs and database-driven platforms using PHP, Laravel, JavaScript, ReactJS and MySQL.' }),
+    mkSection('Technical Skills', 'skills', { body: 'Backend: PHP, Laravel, RESTful APIs, MVC, OOP\nFrontend: HTML5, CSS3, JavaScript (ES6+), ReactJS, Tailwind CSS\nDatabase: MySQL, SQL, MongoDB\nTools: Git, GitHub, Composer, Postman, VS Code\nDeployment: Hostinger, cPanel, SSL, Domain Configuration' }),
+    mkSection('Experience', 'entries', { items: [
+      { title: 'Full Stack Developer', sub: 'Chaniya Hydrojet Systems', loc: 'Maharashtra', date: 'Jun 2024 — Dec 2025', url: 'https://chaniyahydrojet.com', bullets: 'Designed, developed and deployed responsive web applications using PHP, MySQL and Tailwind CSS\nBuilt dynamic inquiry workflows, quotation/invoice generation and mobile-first layouts' },
+      { title: 'Web Developer', sub: 'CareerNiti', loc: 'Maharashtra', date: '2024', url: '', bullets: 'Built admissions, student counselling, PDF data extraction and Excel processing modules\nDeveloped admin dashboards and RESTful API integrations with secure PDO/CSRF authentication' }
+    ] }),
+    mkSection('Projects', 'entries', { items: [{ title: 'SpeakEnglish Learning Portal', sub: 'PHP, MySQL, JavaScript, Tailwind CSS', loc: '', date: '2025', url: 'https://speak-english.great-site.net', bullets: 'Interactive English-learning platform for Hindi-speaking learners with structured vocabulary modules' }] }),
+    mkSection('Education', 'entries', { items: [{ title: 'B.Tech in Computer Science Engineering', sub: 'Parul University', loc: 'Vadodara, Gujarat', date: '2020 — 2024', url: '', bullets: '' }] }),
+    mkSection('Certifications', 'list', { body: 'Full Stack Web Development — Online Certification\nPHP & MySQL Programming — Course Completion\nReactJS Fundamentals — Course Completion' })
+  ];
+  buildResumeEditor();
+  renderResume();
+}
+
+/* ==========================================================================
+   PART 2: COVER LETTER GENERATOR ENGINE
+   ========================================================================== */
+const LETTER_KEY = 'coverLetterGeneratorData_v1';
+
+let L = {
+  template: 'executive',
+  color: '#1e3a5f',
+  personal: { name: '', title: '', email: '', phone: '', location: '', linkedin: '' },
+  recipient: { date: '', recipientName: 'Hiring Manager', company: '', companyLocation: '', subject: '' },
+  letter: { salutation: 'Dear Hiring Team,', opening: '', bullets: '', body: '', closing: '', signoff: 'Sincerely,' }
+};
+
+function saveLetter() { try { localStorage.setItem(LETTER_KEY, JSON.stringify(L)); } catch (e) {} }
+function loadLetterStorage() {
+  try {
+    const raw = localStorage.getItem(LETTER_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      L = Object.assign(L, d);
+      L.personal = Object.assign({ name: '', title: '', email: '', phone: '', location: '', linkedin: '' }, d.personal || {});
+      L.recipient = Object.assign({ date: '', recipientName: 'Hiring Manager', company: '', companyLocation: '', subject: '' }, d.recipient || {});
+      L.letter = Object.assign({ salutation: 'Dear Hiring Team,', opening: '', bullets: '', body: '', closing: '', signoff: 'Sincerely,' }, d.letter || {});
+    }
+  } catch (e) {}
+}
+
+function letterContactLine(p) {
+  const parts = [];
+  if (p.email) parts.push(esc(p.email));
+  if (p.phone) parts.push(esc(p.phone));
+  if (p.location) parts.push(esc(p.location));
+  if (p.linkedin) {
+    const href = normUrl(p.linkedin);
+    parts.push(`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px">${esc(p.linkedin)}</a>`);
+  }
+  return parts.join('&nbsp;&nbsp;•&nbsp;&nbsp;');
+}
+
+function checkOnePageFit() {
+  const root = document.getElementById('letterContent');
+  const status = document.getElementById('pageStatus');
+  if (!root || !status || root.offsetParent === null) return;
+  const h = root.scrollHeight;
+  if (h > 1105) {
+    status.textContent = '⚠ Slightly over 1 page — trim 1-2 lines';
+    status.className = 'text-[11px] font-semibold text-amber-600 text-right';
+  } else {
+    const pct = Math.round((h / 1123) * 100);
+    status.textContent = `✓ Fits cleanly on 1 page (${pct}% used)`;
+    status.className = 'text-[11px] font-medium text-emerald-600 text-right';
+  }
+}
+
+function renderLetter() {
+  if (activeDoc === 'letter') document.documentElement.style.setProperty('--accent', L.color);
+  const page = document.getElementById('letterPage');
+  const root = document.getElementById('letterContent');
+  const tplClass = L.template === 'banner' ? 'tpl-banner' : L.template === 'accentbar' ? 'tpl-accentbar' : '';
+  page.className = `a4-sheet ${tplClass} ${activeDoc !== 'letter' ? 'hidden' : ''}`;
+
+  const p = L.personal;
+  const r = L.recipient;
+  const l = L.letter;
+
+  const bulletLines = getLines(l.bullets);
+  const bulletsHTML = bulletLines.length
+    ? `<ul class="my-4 pl-5 space-y-1.5" style="list-style:disc">${bulletLines.map(item => `<li class="text-[12.5px] text-slate-700 leading-relaxed">${esc(item)}</li>`).join('')}</ul>`
+    : '';
+
+  const bodyHTML = `
+    <div class="flex justify-between items-start text-[12px] text-slate-600 mb-6">
+      <div class="space-y-0.5">
+        ${r.recipientName ? `<div class="font-semibold text-slate-800">${esc(r.recipientName)}</div>` : ''}
+        ${r.company ? `<div class="font-medium" style="color:${L.color}">${esc(r.company)}</div>` : ''}
+        ${r.companyLocation ? `<div>${esc(r.companyLocation)}</div>` : ''}
+      </div>
+      <div class="text-right font-medium text-slate-600">${esc(r.date)}</div>
+    </div>
+
+    ${r.subject ? `<div class="mb-5 pb-2 border-b border-slate-200 text-[12.5px] font-semibold text-slate-900">Subject: <span style="color:${L.color}">${esc(r.subject)}</span></div>` : ''}
+
+    <div class="text-[12.5px] font-semibold text-slate-900 mb-3">${esc(l.salutation)}</div>
+    ${l.opening ? `<p class="text-[12.5px] text-slate-700 leading-relaxed mb-3.5">${esc(l.opening)}</p>` : ''}
+    ${bulletsHTML}
+    ${l.body ? `<p class="text-[12.5px] text-slate-700 leading-relaxed mb-3.5">${esc(l.body)}</p>` : ''}
+    ${l.closing ? `<p class="text-[12.5px] text-slate-700 leading-relaxed mb-6">${esc(l.closing)}</p>` : ''}
+
+    <div class="mt-6 text-[12.5px] text-slate-800">
+      <div>${esc(l.signoff)}</div>
+      <div class="font-serif-doc text-[17px] font-bold mt-3" style="color:${L.color}">${esc(p.name) || 'Your Name'}</div>
+      ${p.title ? `<div class="text-[11.5px] text-slate-500">${esc(p.title)}</div>` : ''}
+    </div>
+  `;
+
+  if (L.template === 'banner') {
+    root.style.padding = '0';
+    root.innerHTML = `
+      <div class="banner" style="background-color:${L.color}">
+        <h1 class="font-serif-doc text-[30px] font-bold leading-tight">${esc(p.name) || 'Your Name'}</h1>
+        <div class="text-[13.5px] font-medium mt-0.5" style="color:rgba(255,255,255,.92)">${esc(p.title)}</div>
+        <div class="contact-line mt-2.5">${letterContactLine(p)}</div>
+      </div>
+      <div style="padding:36px 54px 44px">${bodyHTML}</div>
+    `;
+  } else {
+    root.style.padding = '46px 54px';
+    root.innerHTML = `
+      <div class="pb-5 mb-6 border-b-2" style="border-color:${L.color}">
+        <h1 class="font-serif-doc text-[32px] font-bold leading-tight" style="color:${L.color}">${esc(p.name) || 'Your Name'}</h1>
+        <div class="text-[13.5px] font-medium text-slate-600 mt-0.5">${esc(p.title)}</div>
+        <div class="contact-line mt-2">${letterContactLine(p)}</div>
+      </div>
+      ${bodyHTML}
+    `;
+  }
+
+  requestAnimationFrame(() => {
+    checkOnePageFit();
+    scalePreviewToFit();
+  });
+  saveLetter();
+}
+
+function syncLetterInputs() {
+  document.querySelectorAll('[data-lbind]').forEach(el => {
+    const key = el.dataset.lbind;
+    if (key in L.personal) el.value = L.personal[key];
+    else if (key in L.recipient) el.value = L.recipient[key];
+    else if (key in L.letter) el.value = L.letter[key];
+  });
+
+  document.querySelectorAll('#lTplButtons .tpl-btn').forEach(b => b.classList.toggle('active', b.dataset.tpl === L.template));
+
+  const isPreset = COLORS.includes(L.color.toLowerCase());
+  document.getElementById('lHexReadout').textContent = L.color;
+  document.getElementById('lSwatches').innerHTML = COLORS.map(c =>
+    `<div class="swatch ${L.color.toLowerCase() === c ? 'active' : ''}" style="background:${c}" data-lcol="${c}"></div>`
+  ).join('') + `<label class="custom-picker-wrap ${!isPreset ? 'active' : ''}" style="background:${!isPreset ? L.color : 'conic-gradient(#ef4444,#eab308,#22c55e,#3b82f6,#a855f7,#ef4444)'}" title="Pick custom color">
+    <input type="color" value="${L.color}" id="lCustomColor">
+  </label>`;
+}
+
+function syncFromResume() {
+  L.personal = {
+    name: R.p.name || L.personal.name,
+    title: R.p.title || L.personal.title,
+    email: R.p.email || L.personal.email,
+    phone: R.p.phone || L.personal.phone,
+    location: R.p.location || L.personal.location,
+    linkedin: R.p.link || L.personal.linkedin
+  };
+  if (R.color) L.color = R.color;
+  syncLetterInputs();
+  renderLetter();
+}
+
+function loadLetterSample() {
+  const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  L.personal = {
+    name: 'Pahlad Kumar Sahani',
+    title: 'Full Stack Web Developer',
+    email: 'pahladkumarsahani7@gmail.com',
+    phone: '+91 95587 71623',
+    location: 'Sangli, Maharashtra',
+    linkedin: 'github.com/pahlad-sahani'
+  };
+  L.recipient = {
+    date: today,
+    recipientName: 'Hiring Manager',
+    company: 'Target Technology Company',
+    companyLocation: 'Pune, Maharashtra',
+    subject: 'Application for Full Stack Web Developer (PHP / Laravel / MySQL / ReactJS)'
+  };
+  L.letter = {
+    salutation: 'Dear Hiring Team,',
+    opening: 'I am writing to express my strong interest in the Full Stack Web Developer position at Target Technology Company. With hands-on experience designing, building, and deploying database-driven web applications using PHP, Laravel, MySQL, JavaScript (ES6+), ReactJS, and Tailwind CSS, I bring end-to-end engineering ownership from database architecture to production deployment.',
+    bullets: [
+      'Engineered full-stack admissions, student counselling, PDF data extraction, and Excel processing modules at CareerNiti using PHP, MySQL, JavaScript, and Tailwind CSS.',
+      'Built custom admin dashboards, RESTful API integrations, multi-step booking workflows, and automated quotation/invoice generation systems for business platforms.',
+      'Optimized MySQL queries, implemented secure PDO/CSRF authentication, and delivered fast, responsive interfaces across desktop and mobile devices.',
+      'Managed complete production lifecycles including Hostinger/cPanel administration, domain routing, SSL configuration, and Git/GitHub version control.'
+    ].join('\n'),
+    body: 'I thrive in environments where clean MVC architecture, fast page performance, and reliable backend logic directly impact user experience. Whether building scalable APIs or responsive frontend interfaces, I focus on writing maintainable code and shipping production-ready solutions on schedule.',
+    closing: 'Thank you for considering my application. I have attached my resume for your review and would welcome the opportunity to discuss how my full-stack development background can contribute to your engineering team.',
+    signoff: 'Sincerely,'
+  };
+  syncLetterInputs();
+  renderLetter();
+}
+
+/* One click: fills BOTH the resume and the cover letter with a complete sample */
+function loadFullSample() {
+  loadResumeSample();
+  loadLetterSample();
+  L.color = R.color;
+  syncLetterInputs();
+  renderLetter();
+  document.documentElement.style.setProperty('--accent', activeDoc === 'resume' ? R.color : L.color);
+}
+
+/* ==========================================================================
+   UNIFIED EVENT DELEGATION
+   ========================================================================== */
+document.addEventListener('input', e => {
+  const t = e.target;
+  const d = t.dataset;
+
+  if (t.id === 'rCustomColor') {
+    R.color = t.value;
+    document.getElementById('rHexReadout').textContent = R.color;
+    renderResume();
+    return;
+  }
+  if (d.rp) { R.p[d.rp] = t.value; renderResume(); return; }
+  if (d.ri !== undefined && d.rk) {
+    const s = R.secs[+d.ri];
+    if (d.rj !== undefined) s.items[+d.rj][d.rk] = t.value;
+    else s[d.rk] = t.value;
+    renderResume();
+    return;
+  }
+
+  if (t.id === 'lCustomColor') {
+    L.color = t.value;
+    document.getElementById('lHexReadout').textContent = L.color;
+    renderLetter();
+    return;
+  }
+  if (d.lbind) {
+    const key = d.lbind;
+    if (key in L.personal) L.personal[key] = t.value;
+    else if (key in L.recipient) L.recipient[key] = t.value;
+    else if (key in L.letter) L.letter[key] = t.value;
+    renderLetter();
+  }
+});
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-ract],[data-rtpl],[data-rcol],[data-lcol],[data-tpl]');
+  if (!t) return;
+  const d = t.dataset;
+
+  if (d.rtpl) { R.tpl = d.rtpl; buildResumeEditor(); renderResume(); return; }
+  if (d.rcol) { R.color = d.rcol; buildResumeEditor(); renderResume(); return; }
+  if (d.ract) {
+    const i = +d.ri;
+    if (d.ract === 'del') { if (!confirm('Delete this section?')) return; R.secs.splice(i, 1); }
+    else if (d.ract === 'up' && i > 0) { [R.secs[i - 1], R.secs[i]] = [R.secs[i], R.secs[i - 1]]; }
+    else if (d.ract === 'dn' && i < R.secs.length - 1) { [R.secs[i + 1], R.secs[i]] = [R.secs[i], R.secs[i + 1]]; }
+    else if (d.ract === 'addItem') { R.secs[i].items.push(newEntry()); }
+    else if (d.ract === 'delItem') { R.secs[i].items.splice(+d.rj, 1); }
+    e.preventDefault();
+    buildResumeEditor();
+    renderResume();
+    return;
+  }
+
+  if (d.tpl && t.closest('#lTplButtons')) { L.template = d.tpl; syncLetterInputs(); renderLetter(); return; }
+  if (d.lcol) { L.color = d.lcol; syncLetterInputs(); renderLetter(); return; }
+});
+
+/* ==========================================================================
+   INITIALIZATION
+   ========================================================================== */
+try {
+  const savedR = localStorage.getItem(RESUME_KEY);
+  if (savedR) {
+    const parsedR = JSON.parse(savedR);
+    if (parsedR && Array.isArray(parsedR.secs)) R = parsedR;
+  }
+} catch (e) {}
+
+loadLetterStorage();
+
+if ((!R.secs.length && !R.p.name) || (!L.personal.name && !L.letter.opening)) {
+  if (!R.secs.length && !R.p.name) loadFullSample();
+  else { buildResumeEditor(); renderResume(); loadLetterSample(); }
+} else {
+  buildResumeEditor(); renderResume();
+  syncLetterInputs(); renderLetter();
+}
+
+switchDoc('resume');
+setMobileView('edit');
+</script>
 </body>
 </html>
