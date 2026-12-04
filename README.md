@@ -1,59 +1,129 @@
+# 📄 Resume & Cover Letter Generator
 
-# Resume & Cover Letter Generator
+A modern, browser-based Resume and Cover Letter Generator that allows users to create professional A4 resumes and one-page cover letters with live previews and PDF export.
 
-A single-page, browser-based tool to build an A4 resume and a one-page cover letter with a live preview, then export either one as a PDF. Everything runs in the browser: no backend, no account, no data leaves your device.
+Build your resume using multiple professional templates, customize colours and sections, and download your documents as PDFs — all directly in your browser.
 
-## Features
+🌐 **Live Demo:** [Resume & Cover Letter Generator](https://pahlad-sahani.github.io/resume/)
 
-- **Resume builder** with 9 templates: Executive, Classic, Minimal, Timeline, Bold, Sidebar, Banner, Split, Academic CV
-- **Cover letter builder** with 3 layouts: Executive, Banner, Accent Bar
-- **Live A4 preview** that auto-fits the screen (or switch to 100% actual size)
-- **Custom sections**: add, rename, reorder or delete sections (entries, bullet list, skills, paragraph)
-- **Accent colour** presets plus a custom colour picker, set separately for resume and letter
-- **1-page fit check** for the cover letter
-- **Sync from Resume** copies your contact details into the cover letter
-- **Auto-save** to your browser's localStorage, so your work is still there after a refresh
-- **Responsive**: edit/preview switcher on phones and tablets, side-by-side layout on desktop
-- **PDF export** through the browser's print dialog
+## ✨ Features
 
-## Project structure
+### 📄 Resume Builder
+- 9 professional resume templates:
+  - Executive
+  - Classic
+  - Minimal
+  - Timeline
+  - Bold
+  - Sidebar
+  - Banner
+  - Split
+  - Academic CV
+- Live A4 resume preview
+- Customizable resume sections
+- Add, rename, reorder, and delete sections
+- Multiple section types: entries, bullet lists, skills, and paragraphs
+- Custom accent colours and colour presets
 
-```
-project/
+### ✉️ Cover Letter Builder
+- 3 professional cover letter layouts:
+  - Executive
+  - Banner
+  - Accent Bar
+- One-page fit check
+- Sync contact details directly from the resume
+- Separate accent colour customization
+- Live cover letter preview
+
+### 🚀 Additional Features
+- PDF export using the browser's print dialog
+- Auto-save using browser localStorage
+- Responsive design for mobile, tablet, and desktop
+- Edit and preview switcher on mobile devices
+- Side-by-side editor and preview on desktop
+- Load sample data and clear all options
+- No backend or user account required
+- Privacy-focused: data stays on your device
+
+## 🛠️ Tech Stack
+
+- **HTML5** – Application structure
+- **CSS3** – Custom styling
+- **JavaScript (Vanilla JS)** – Application logic and interactivity
+- **Tailwind CSS v4** – Utility-first styling
+- **Tailwind CSS CLI** – CSS compilation
+- **Google Fonts** – Inter and Source Serif 4
+- **Browser localStorage** – Automatic data persistence
+
+## 📂 Project Structure
+
+```text
+Resume-Cover-Letter-Generator/
+│
 ├── index.html
 ├── README.md
-├── package.json        (created by npm init / npm install)
-└── css/
-    ├── input.css       (Tailwind entry + custom styles)
-    └── output.css      (generated, do not edit by hand)
+│
+├── css/
+│   ├── input.css
+│   └── output.css
+│
+├── package.json
+└── node_modules/
 ```
 
-## Setup
+## ⚙️ Installation & Setup
 
-This project uses **Tailwind CSS v4** with the standalone CLI.
+### Prerequisites
 
-1. Install Node.js (v18 or newer is recommended).
-2. Install the dependencies from the project root:
-   ```bash
-   npm install tailwindcss @tailwindcss/cli
-   ```
-3. Build the CSS:
-   ```bash
-   npx @tailwindcss/cli -i ./css/input.css -o ./css/output.css --minify
-   ```
-4. Open `index.html` in your browser. With VS Code Live Server it is served at `http://127.0.0.1:5500/index.html`.
+- Node.js v18 or newer (recommended)
+- npm
+- VS Code (recommended)
 
-### While developing
+### 1. Clone Repository
 
-Rebuild automatically whenever you change `index.html` or `css/input.css`:
+```bash
+git clone https://github.com/pahlad-sahani/resume.git
+```
+
+### 2. Navigate to Project
+
+```bash
+cd resume
+```
+
+### 3. Install Dependencies
+
+```bash
+npm install
+```
+
+### 4. Build Tailwind CSS
+
+```bash
+npx @tailwindcss/cli -i ./css/input.css -o ./css/output.css --minify
+```
+
+### 5. Run the Project
+
+Open `index.html` in your browser or use VS Code Live Server.
+
+Local development URL:
+
+```text
+http://127.0.0.1:5500/index.html
+```
+
+## 💻 Development Mode
+
+To automatically rebuild CSS whenever you make changes:
 
 ```bash
 npx @tailwindcss/cli -i ./css/input.css -o ./css/output.css --watch
 ```
 
-### Optional npm scripts
+### Optional NPM Scripts
 
-Add these to `package.json`:
+Add these scripts to `package.json`:
 
 ```json
 {
@@ -64,49 +134,74 @@ Add these to `package.json`:
 }
 ```
 
-Then run `npm run dev` or `npm run build`.
+Run development mode:
 
-## How to use
+```bash
+npm run dev
+```
 
-1. Click **Load Sample** to fill both documents with example content, or **Clear All** to start empty.
-2. Choose a template and accent colour, then edit **Personal Details** and each section on the left.
-3. Switch to the **Cover Letter** tab to write the letter. Use **Sync from Resume** to reuse your contact details.
-4. Click **Download Resume PDF** (or **Save Cover Letter PDF**).
+Build production CSS:
 
-### Exporting a clean PDF
+```bash
+npm run build
+```
 
-In the print dialog:
+## 📖 How to Use
 
-- Destination: **Save as PDF**
-- Paper size: **A4**
-- Margins: **None** (or Default if your browser ignores the page setting)
-- Turn on **Background graphics** (needed for coloured headers, banners and the sidebar template)
+1. Open the website.
+2. Click **Load Sample** to explore sample resume and cover letter content.
+3. Select your preferred resume template.
+4. Enter your personal details and professional information.
+5. Customize sections, layouts, and accent colours.
+6. Switch to the Cover Letter tab.
+7. Use **Sync from Resume** to copy your contact details.
+8. Preview your documents.
+9. Click **Download Resume PDF** or **Save Cover Letter PDF**.
 
-Open the file directly in your browser to print. Printing may be blocked inside embedded preview frames.
+## 📥 PDF Export Settings
 
-## Customising
+For the best PDF output:
 
-- **Styles**: edit `css/input.css`, then rebuild. The custom styles live inside `@layer components` so Tailwind utility classes can still override them.
-- **Colour presets**: change the `COLORS` array in the script at the bottom of `index.html`.
-- **Templates**: resume template names are listed in `R_TEMPLATES`, and each one is styled by a `.t-<name>` rule in `css/input.css`.
-- **Sample data**: edit `loadResumeSample()` and `loadLetterSample()` in `index.html`.
+- Destination: Save as PDF
+- Paper Size: A4
+- Margins: None
+- Background Graphics: Enabled
 
-## Troubleshooting
+## 🎨 Customization
 
-| Problem | Fix |
-|---|---|
-| Page looks unstyled or buttons and A4 sheet are missing | `css/output.css` was built without the custom CSS. Confirm `css/input.css` has the full content, rebuild, then hard-refresh with Ctrl+Shift+R. |
-| `output.css` not found | Check that the build output path matches `href="css/output.css"` in `index.html`. |
-| Changes to classes in the HTML are not appearing | Make sure the `@source "../index.html";` line in `css/input.css` points to the right file, and rebuild. |
-| Old data keeps appearing | Data is saved in localStorage. Click **Clear All**, or clear site data in your browser. |
-| Resume prints on more than one page | Shorten the content, or reduce the number of sections. Print scaling is set in `css/input.css` under `@media print`. |
+You can customize the application by editing:
 
-## Tech stack
+- **CSS:** `css/input.css`
+- **Colour presets:** `COLORS` array in `index.html`
+- **Resume templates:** `R_TEMPLATES` configuration
+- **Sample resume:** `loadResumeSample()`
+- **Sample cover letter:** `loadLetterSample()`
 
-- HTML, vanilla JavaScript (no framework)
-- Tailwind CSS v4 (CLI build)
-- Google Fonts: Inter and Source Serif 4
+## 🔒 Privacy
 
-## Privacy
+Privacy is an important part of this project.
 
-All data stays in your browser's localStorage. Nothing is uploaded or sent to a server.
+- No backend server required.
+- No registration or login required.
+- Resume and cover letter data are stored in browser localStorage.
+- Personal information is not uploaded to a server by this application.
+
+## 🌍 Deployment
+
+This project is hosted using **GitHub Pages**.
+
+🔗 **Live Website:** [https://pahlad-sahani.github.io/resume/](https://pahlad-sahani.github.io/resume/)
+
+## 👨‍💻 Author
+
+**Pahlad Kumar Sahani**
+
+- GitHub: [@pahlad-sahani](https://github.com/pahlad-sahani)
+- Portfolio: [GitHub Profile](https://github.com/pahlad-sahani)
+- Live Project: [Resume & Cover Letter Generator](https://pahlad-sahani.github.io/resume/)
+
+---
+
+⭐ If you find this project useful, consider giving it a star!
+
+**Made with ❤️ by Pahlad Kumar Sahani**
